@@ -18,7 +18,7 @@ A Go build that ships real binaries is rarely just `go build`. It's a cross-comp
 dotnet add package Tamp.Go
 ```
 
-Multi-targets net8 / net9 / net10. Requires `go` on PATH ([go.dev/dl](https://go.dev/dl/)).
+Targets net10.0 and net11.0. Requires `go` on PATH ([go.dev/dl](https://go.dev/dl/)).
 
 ## Quick start
 
