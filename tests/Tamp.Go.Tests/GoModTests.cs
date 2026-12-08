@@ -27,6 +27,46 @@ public sealed class GoModTests
     }
 
     [Fact]
+    public void GetModulePath_BlockForm()
+    {
+        var content = "module (\n    example.com/foo\n)\n\ngo 1.23\n";
+        Assert.Equal("example.com/foo", GoMod.GetModulePath(content));
+    }
+
+    [Fact]
+    public void GetModulePath_BlockForm_QuotedWithComments()
+    {
+        var content = "// header\nmodule ( // the module\n    // a comment line\n    \"example.com/foo\" // current\n)\n";
+        Assert.Equal("example.com/foo", GoMod.GetModulePath(content));
+    }
+
+    [Fact]
+    public void GetModulePath_BlockForm_NoSpaceBeforeParen()
+    {
+        var content = "module(\n\texample.com/foo\n)\n";
+        Assert.Equal("example.com/foo", GoMod.GetModulePath(content));
+    }
+
+    [Fact]
+    public void GetModulePath_BlockForm_CrLf()
+    {
+        var content = "module (\r\n    example.com/foo\r\n)\r\n";
+        Assert.Equal("example.com/foo", GoMod.GetModulePath(content));
+    }
+
+    [Fact]
+    public void GetModulePath_EmptyBlock_ReturnsNull()
+    {
+        Assert.Null(GoMod.GetModulePath("module (\n)\n"));
+    }
+
+    [Fact]
+    public void GetModulePath_DoesNotMatchIdentifierStartingWithModule()
+    {
+        Assert.Null(GoMod.GetModulePath("modulex example.com/foo\n"));
+    }
+
+    [Fact]
     public void GetModulePath_Missing_ReturnsNull()
     {
         Assert.Null(GoMod.GetModulePath("go 1.23\n"));

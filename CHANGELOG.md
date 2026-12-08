@@ -6,6 +6,11 @@ and tracks the *wrapper's* own evolution, not the version of the wrapped `go` to
 
 ## [Unreleased]
 
+### Fixed
+
+- **`Go.GetModulePath` reads the block form of the `module` directive** (`module (` … `)`). It returned `null` for it, although its docs said the form was handled: it skipped the `module (` line and then never looked at the line holding the path. `module(` with no space is read too ([#4](https://github.com/tamp-build/tamp-go/issues/4)).
+- The README said the package multi-targets net8 / net9 / net10; it targets `net10.0` and `net11.0` ([#5](https://github.com/tamp-build/tamp-go/issues/5)).
+
 ## [0.2.0] - 2026-11-20 - .NET 11 in, .NET 8 and .NET 9 out
 
 ### Changed

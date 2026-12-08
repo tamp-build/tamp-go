@@ -23,18 +23,28 @@ internal static class GoMod
     {
         if (string.IsNullOrEmpty(content)) return null;
 
+        var inBlock = false;
         foreach (var raw in SplitLines(content))
         {
             var line = StripComment(raw).Trim();
             if (line.Length == 0) continue;
 
-            if (line.StartsWith("module ", StringComparison.Ordinal) || line == "module")
+            if (inBlock)
             {
-                var rest = line.Length > "module".Length ? line["module".Length..].Trim() : string.Empty;
-                // Block form: `module (` then the path on the next non-empty line.
-                if (rest is "" or "(")
+                // Block form: the path is the first line inside `module (` … `)`.
+                // An empty block has no path.
+                return line == ")" ? null : Unquote(line);
+            }
+
+            if (IsDirective(line, "module", out var rest))
+            {
+                if (rest == "(")
+                {
+                    inBlock = true;
                     continue;
-                return Unquote(rest);
+                }
+                if (rest.Length > 0)
+                    return Unquote(rest);
             }
         }
         return null;
@@ -62,6 +72,22 @@ internal static class GoMod
             }
         }
         return null;
+    }
+
+    /// <summary>
+    /// True when <paramref name="line"/> is the <paramref name="keyword"/> directive: the keyword
+    /// followed by whitespace, an opening parenthesis (<c>module(</c> is legal), or nothing.
+    /// <paramref name="rest"/> is what follows it, trimmed.
+    /// </summary>
+    private static bool IsDirective(string line, string keyword, out string rest)
+    {
+        rest = string.Empty;
+        if (!line.StartsWith(keyword, StringComparison.Ordinal)) return false;
+        if (line.Length == keyword.Length) return true;
+        var next = line[keyword.Length];
+        if (!char.IsWhiteSpace(next) && next != '(') return false;
+        rest = line[keyword.Length..].Trim();
+        return true;
     }
 
     private static IEnumerable<string> SplitLines(string content)
