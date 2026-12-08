@@ -6,6 +6,8 @@ and tracks the *wrapper's* own evolution, not the version of the wrapped `go` to
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-08 - GetModulePath reads the block form of the module directive
+
 ### Fixed
 
 - **`Go.GetModulePath` reads the block form of the `module` directive** (`module (` … `)`). It returned `null` for it, although its docs said the form was handled: it skipped the `module (` line and then never looked at the line holding the path. `module(` with no space is read too ([#4](https://github.com/tamp-build/tamp-go/issues/4)).
